@@ -1,0 +1,17 @@
+# Render Blueprint — Infrastructure as Code
+# Docs: https://render.com/docs/blueprint-spec
+
+services:
+  - type: web
+    name: static-site
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: TZ
+        value: UTC
+    # Render auto-detects the exposed port from the Dockerfile (8080).
+    # No build command / start command needed — everything is baked into the image.

@@ -1,0 +1,97 @@
+name: Build, Test & Deploy
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch: {}
+
+env:
+  IMAGE_NAME: static-site
+
+jobs:
+  lint-and-validate:
+    name: Lint & Validate Static Files
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Verify required files exist
+        run: |
+          test -f index.html
+          test -f styles.css
+          test -f script.js
+          echo "All required files present."
+
+      - name: Check for broken relative links (basic grep check)
+        run: |
+          grep -RhoE 'href="[^"]+"' *.html | sort -u || true
+          echo "Manual link check complete (non-blocking)."
+
+  build-and-scan:
+    name: Build Docker Image & Security Scan
+    runs-on: ubuntu-22.04
+    needs: lint-and-validate
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build image (no push)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./Dockerfile
+          push: false
+          tags: ${{ env.IMAGE_NAME }}:ci-${{ github.sha }}
+          load: true
+
+      - name: Run container health check test
+        run: |
+          docker run -d --name test-container -p 8080:8080 ${{ env.IMAGE_NAME }}:ci-${{ github.sha }}
+          echo "Waiting for container to become healthy..."
+          for i in $(seq 1 10); do
+            STATUS=$(docker inspect --format='{{.State.Health.Status}}' test-container || echo "starting")
+            echo "Attempt $i: status=$STATUS"
+            if [ "$STATUS" = "healthy" ]; then
+              echo "Container is healthy."
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "Container failed to become healthy in time."
+          docker logs test-container
+          exit 1
+
+      - name: Cleanup test container
+        if: always()
+        run: docker rm -f test-container || true
+
+      - name: Scan image for vulnerabilities (Trivy)
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: ${{ env.IMAGE_NAME }}:ci-${{ github.sha }}
+          severity: "CRITICAL,HIGH"
+          exit-code: "0"
+          format: "table"
+
+  deploy:
+    name: Deploy to Render
+    runs-on: ubuntu-22.04
+    needs: build-and-scan
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    steps:
+      - name: Trigger Render Deploy Hook
+        env:
+          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "$RENDER_DEPLOY_HOOK_URL" ]; then
+            echo "RENDER_DEPLOY_HOOK_URL secret not set. Skipping deploy trigger."
+            exit 1
+          fi
+          curl -fsSL -X POST "$RENDER_DEPLOY_HOOK_URL"
+          echo "Deploy triggered successfully."

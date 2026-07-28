@@ -1,0 +1,308 @@
+/* ── ForgeAI enhancement layer (loads after the original styles) ── */
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;900&family=Inter:wght@400;500;700&display=swap');
+
+:root {
+  --bg: #f6f9fc;
+  --surface: #ffffff;
+  --surface-2: #f0f2f7;
+  --text: #1b222b;
+  --muted: #5a7184;
+  --primary: #ff7700;
+  --primary-hover: #c9272c;
+  --secondary: #008cff;
+  --accent: #ff5722;
+  --border: #e3e8ee;
+  --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+body {line-height: 1.65;
+  margin: 0;
+  -webkit-font-smoothing: antialiased}
+
+
+h1, h2, h3 {text-transform: uppercase;
+  letter-spacing: -0.02em}
+
+
+h1 {font-size: clamp(2.8rem, 7vw, 4.2rem); line-height: 1.05; font-weight: 900}
+
+h2 {font-size: clamp(1.7rem, 4vw, 2.6rem); line-height: 1.13; font-weight: 700}
+
+h3 {font-size: clamp(1.22rem, 2.5vw, 1.48rem); line-height: 1.18; font-weight: 700}
+
+
+.header {backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  padding: 1rem 0}
+
+
+.started-btn {padding: 0.8rem 1.8rem;
+  border-radius: 50px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  transition: var(--transition)}
+
+
+.started-btn:hover {transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(255, 119, 0, 0.2)}
+
+
+.itemBox, .warehouse-detail, .coordinate-item {border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 2rem;
+  box-shadow: 0 2px 16px 0 rgba(32, 32, 50, 0.04);
+  transition: var(--transition)}
+
+
+.itemBox:hover {transform: translateY(-5px);
+  border-color: var(--primary)}
+
+
+img {border-radius: 8px;
+  object-fit: cover}
+
+
+.wrap-section {padding: clamp(64px, 10vw, 120px) 0}
+
+
+.eg-sub {border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+  padding: 1rem 0}
+
+
+.footer {padding: 4rem 0}
+
+
+.footer a {transition: var(--transition)}
+
+
+.banner-hm::after {pointer-events: none}
+
+
+.title-center {text-align: center; margin-bottom: 3rem}
+
+
+@media screen and (max-width: 768px) {
+  body { min-width: 100% !important; }
+  .wrapper { padding: 0 1rem; }
+}
+
+input, textarea {border: 1px solid var(--border) !important;
+  border-radius: 6px;
+  padding: 0.75rem;
+  transition: var(--transition)}
+
+
+input:focus, textarea:focus {border-color: var(--secondary) !important;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(0, 140, 255, 0.1)}
+
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📦</text></svg>">>
+                <span id="agree-text">I agree to the terms of service</span>
+                </label>
+            </li>
+            <li class="form-item">
+                <button type="submit" class="started-btn">Submit Request</button>
+            </li>
+        </ul>
+    </form>
+</div>
+
+
+/* Scroll reveal (additive — never hides content if JS fails) */
+.fa-reveal{opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .6s ease}
+.fa-in{opacity:1;transform:none}
+@media (prefers-reduced-motion: reduce){.fa-reveal{opacity:1;transform:none;transition:none}}
+
+/* ── Final deterministic fixes (win over generated CSS) ── */
+.gradient-text, .text-gradient { background-image: linear-gradient(100deg, var(--primary, #6d5efb), var(--accent, #22d3ee)); }
+.gradient-text, .text-gradient {
+  -webkit-background-clip: text !important; background-clip: text !important;
+  -webkit-text-fill-color: transparent !important; color: transparent !important;
+  padding: 0 !important; box-shadow: none !important; border-radius: 0 !important;
+}
+
+/* ── Mobile hamburger nav (deterministic) ── */
+.nav-toggle { display: none; align-items: center; justify-content: center; flex-direction: column; gap: 5px; width: 44px; height: 44px; padding: 0; background: transparent; border: 0; cursor: pointer; color: inherit; z-index: 60; }
+.nav-toggle span { display: block; width: 24px; height: 2px; background: var(--text, #1a1a1a); border-radius: 2px; }
+@media (max-width: 780px) {
+  header, .site-header, .navbar, .main-header { position: relative; }
+  .nav-toggle { display: inline-flex !important; }
+  /* !important is required: the model often puts inline style="display:flex" on
+     the <nav>, and inline styles beat class/media-query CSS without it. */
+  header nav, .site-header nav, .navbar nav, header .nav-links {
+    display: none !important; position: absolute !important; top: 100%; left: 0; right: 0;
+    flex-direction: column !important; align-items: flex-start !important; gap: .15rem !important;
+    background: color-mix(in srgb, var(--bg, #ffffff) 97%, transparent); padding: .75rem 1.25rem 1rem;
+    border-top: 1px solid var(--border, rgba(0,0,0,.12)); box-shadow: 0 18px 34px -22px rgba(0,0,0,.55); max-height: 76vh; overflow-y: auto;
+  }
+  header nav.nav-open, .site-header nav.nav-open, .navbar nav.nav-open, header .nav-links.nav-open { display: flex !important; }
+  header nav ul, .site-header nav ul, .navbar nav ul { flex-direction: column !important; align-items: flex-start !important; width: 100%; }
+  header nav a, .site-header nav a, .navbar nav a, header .nav-links a { width: 100%; padding: .55rem 0; }
+}
+
+/* ── Claude QA polish ── */
+/* --- Polish additions: shadows, spacing rhythm, hover/focus, responsive --- */
+
+:root {
+  --shadow-sm: 0 1px 2px rgba(27, 34, 43, 0.06);
+  --shadow-md: 0 4px 12px rgba(27, 34, 43, 0.08);
+  --shadow-lg: 0 12px 28px rgba(27, 34, 43, 0.12);
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 16px;
+  --space-4: 24px;
+  --space-5: 40px;
+}
+
+/* Elevate cards / surfaces without touching their existing declarations */
+.card,
+.panel,
+.surface,
+[class*="card"] {
+  box-shadow: var(--shadow-sm);
+  transition: var(--transition);
+}
+
+.card:hover,
+.panel:hover,
+.surface:hover,
+[class*="card"]:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+
+/* Buttons: smoother hover/active feedback */
+button,
+.btn,
+a.button,
+input[type="submit"] {
+  transition: var(--transition);
+  box-shadow: var(--shadow-sm);
+}
+
+button:hover,
+.btn:hover,
+a.button:hover,
+input[type="submit"]:hover {
+  filter: brightness(1.05);
+  box-shadow: var(--shadow-md);
+}
+
+button:active,
+.btn:active,
+a.button:active,
+input[type="submit"]:active {
+  transform: scale(0.98);
+  box-shadow: var(--shadow-sm);
+}
+
+/* Consistent focus ring using theme colors */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--secondary);
+  outline-offset: 2px;
+  transition: var(--transition);
+}
+
+/* Inputs: subtle depth and focus glow */
+input,
+textarea,
+select {
+  transition: var(--transition);
+  box-shadow: inset 0 1px 2px rgba(27, 34, 43, 0.04);
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+  box-shadow: 0 0 0 3px rgba(0, 140, 255, 0.15);
+  border-color: var(--secondary);
+}
+
+/* Links: smooth color transition */
+a {
+  transition: var(--transition);
+}
+
+a:hover {
+  color: var(--primary-hover);
+}
+
+/* Vertical rhythm helpers for content blocks */
+main > * + *,
+section > * + *,
+article > * + * {
+  margin-top: var(--space-3);
+}
+
+/* Section spacing polish */
+section,
+.section {
+  padding-top: var(--space-4);
+  padding-bottom: var(--space-4);
+}
+
+/* Subtle divider refinement */
+hr {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: var(--space-4) 0;
+}
+
+/* Scrollbar polish (webkit) */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--surface-2);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: var(--radius-sm);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--muted);
+}
+
+/* Responsive tweaks */
+@media (max-width: 768px) {
+  section,
+  .section {
+    padding-top: var(--space-3);
+    padding-bottom: var(--space-3);
+  }
+
+  .card,
+  .panel,
+  [class*="card"] {
+    box-shadow: var(--shadow-sm);
+  }
+}
+
+@media (max-width: 480px) {
+  main > * + *,
+  section > * + *,
+  article > * + * {
+    margin-top: var(--space-2);
+  }
+}
+
+/* Respect reduced motion preference */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
